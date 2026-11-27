@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Spin — 40-Day Practice</title>
+<style>
+  :root {
+    --bg: #FDF8F0;
+    --surface: #FFFFFF;
+    --surface-alt: #F5EEE0;
+    --text: #1F1B2E;
+    --text-soft: #6B5F7A;
+    --text-faint: #9A8FA8;
+    --primary: #3D2E5C;
+    --primary-soft: #6B5B8F;
+    --accent: #E07856;
+    --accent-soft: #F4B89E;
+    --accent-dark: #B85E40;
+    --success: #4A8E6B;
+    --danger: #C94A4A;
+    --border: #E8DFD1;
+    --border-soft: #F0E8DA;
+    --shadow-sm: 0 2px 8px rgba(61, 46, 92, 0.06);
+    --shadow: 0 4px 20px rgba(61, 46, 92, 0.10);
+    --shadow-lg: 0 10px 40px rgba(61, 46, 92, 0.15);
+    --radius: 14px;
+    --radius-sm: 8px;
+    --radius-lg: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 20px 16px 80px;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand h1 { font-size: 22px; font-weight: 700; color: var(--primary); letter-spacing: -0.5px; }
+  .brand .subtitle { font-size: 13px; color: var(--text-soft); }
+  .streak-badge {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 100px;
+    font-size: 13px;
+    color: var(--text-soft);
+    box-shadow: var(--shadow-sm);
+  }
+  .streak-badge strong { color: var(--accent-dark); font-weight: 700; }
+
+  nav.tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface-alt);
+    padding: 4px;
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav.tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 1;
+    min-width: 85px;
+    background: transparent;
+    border: none;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-soft);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    background: var(--surface);
+    color: var(--primary);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .tab-content { display: none; animation: fadeIn 0.3s ease; }
+  .tab-content.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ======== SPINNER TAB ======== */
+  .spin-stage {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 32px 24px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-soft);
+    margin-bottom: 16px;
+  }
+  .spin-display {
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px 0;
+  }
+  .spin-display .idle-hint {
+    font-size: 15px;
+    color: var(--text-soft);
+    margin-bottom: 4px;
+  }
+  .spin-display .idle-sub {
+    font-size: 13px;
+    color: var(--text-faint);
+  }
+  .spin-display .category-pill {
+    display: inline-block;
+    background: var(--surface-alt);
+    color: var(--primary-soft);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    margin-bottom: 12px;
+  }
+  .spin-display .topic-text {
+    font-family: "Georgia", "Lora", serif;
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--primary);
+    line-height: 1.35;
+    letter-spacing: -0.3px;
+    max-width: 520px;
+  }
+  .spin-display.spinning .topic-text {
+    font-size: 20px;
+    opacity: 0.6;
+    transition: none;
+  }
+
+  .spin-action {
+    display: flex;
+    justify-content: center;
+    margin-top: 12px;
+  }
+  .spin-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 14px 32px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    box-shadow: 0 4px 14px rgba(224, 120, 86, 0.3);
+  }
+  .spin-btn:hover:not(:disabled) {
+    background: var(--accent-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(224, 120, 86, 0.4);
+  }
+  .spin-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .stats-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border-soft);
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+  .stats-row .stat { display: flex; gap: 6px; align-items: baseline; }
+  .stats-row .stat strong { color: var(--primary); font-size: 18px; font-weight: 700; }
+  .stats-row .stat span { color: var(--text-soft); }
+  .stats-row .reset-link {
+    background: none;
+    border: none;
+    color: var(--text-faint);
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: underline;
+    font-family: inherit;
+  }
+  .stats-row .reset-link:hover { color: var(--danger); }
+
+  /* Prep + Record panel */
+  .work-panel {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    border: 1px solid var(--border-soft);
+    margin-bottom: 16px;
+    display: none;
+  }
+  .work-panel.active { display: block; }
+  .work-panel h3 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-soft);
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+
+  .timer-wrap { display: flex; align-items: center; gap: 20px; margin-bottom: 16px; }
+  .timer-ring { position: relative; width: 90px; height: 90px; flex-shrink: 0; }
+  .timer-ring svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+  .timer-ring circle { fill: none; stroke-width: 7; }
+  .timer-ring .bg-ring { stroke: var(--border-soft); }
+  .timer-ring .fg-ring { stroke: var(--primary); transition: stroke-dashoffset 1s linear; stroke-linecap: round; }
+  .timer-ring .time-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-controls { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+  .btn-sm {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    color: var(--primary);
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn-sm:hover { background: var(--border-soft); }
+  .btn-sm.primary { background: var(--primary); color: white; border-color: var(--primary); }
+  .btn-sm.primary:hover { background: #2d1f47; }
+  .btn-sm.accent { background: var(--accent); color: white; border-color: var(--accent); }
+  .btn-sm.accent:hover { background: var(--accent-dark); }
+  .btn-sm.danger { color: var(--danger); border-color: var(--border); }
+
+  .video-area { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .video-el {
+    width: 100%;
+    max-height: 320px;
+    background: var(--text);
+    border-radius: var(--radius-sm);
+    display: none;
+  }
+  .video-el.active { display: block; }
+  .video-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .rec-indicator {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--danger);
+    font-weight: 600;
+  }
+  .rec-indicator.active { display: flex; }
+  .rec-dot {
+    width: 10px; height: 10px; background: var(--danger); border-radius: 50%;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .rec-timer { color: var(--danger); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .download-link {
+    display: inline-block;
+    padding: 8px 14px;
+    background: var(--success);
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+  .status-note {
+    font-size: 13px;
+    color: var(--text-soft);
+    padding: 10px 12px;
+    background: var(--surface-alt);
+    border-radius: 8px;
+    border-left: 3px solid var(--accent);
+  }
+
+  /* ======== CONTENT TABS (Daily, Trip, People, Vocab) ======== */
+  .section-intro {
+    padding: 0 4px 16px;
+    font-size: 14px;
+    color: var(--text-soft);
+    line-height: 1.6;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    border: 1px solid var(--border-soft);
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  .card-sub {
+    font-size: 13px;
+    color: var(--text-soft);
+    margin-bottom: 12px;
+  }
+  .dialogue {
+    background: var(--surface-alt);
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+  .dialogue .d-line { margin-bottom: 4px; }
+  .dialogue .d-line .who {
+    font-weight: 700;
+    color: var(--primary-soft);
+    margin-right: 6px;
+  }
+  .phrases-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-faint);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .phrases-list {
+    list-style: none;
+    font-size: 14px;
+  }
+  .phrases-list li {
+    padding: 4px 0;
+    color: var(--text);
+    border-bottom: 1px dashed var(--border-soft);
+  }
+  .phrases-list li:last-child { border-bottom: none; }
+  .phrases-list li em {
+    color: var(--text-soft);
+    font-style: normal;
+    margin-left: 6px;
+    font-size: 13px;
+  }
+
+  details {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    border: 1px solid var(--border-soft);
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+  details summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--primary);
+    font-size: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    list-style: none;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after {
+    content: "+";
+    color: var(--accent);
+    font-size: 22px;
+    font-weight: 300;
+    transition: transform 0.2s;
+  }
+  details[open] summary::after { transform: rotate(45deg); }
+  details .details-body { padding-top: 14px; }
+
+  .vocab-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    margin-bottom: 16px;
+    padding-bottom: 4px;
+  }
+  .vocab-tabs::-webkit-scrollbar { display: none; }
+  .vocab-tab {
+    flex-shrink: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    font-size: 13px;
+    color: var(--text-soft);
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .vocab-tab:hover { color: var(--text); }
+  .vocab-tab.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    font-weight: 600;
+  }
+  .vocab-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .vocab-item {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+  }
+  .vocab-item .term {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 15px;
+    margin-bottom: 3px;
+  }
+  .vocab-item .meaning {
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .vocab-item .example {
+    font-size: 13.5px;
+    color: var(--text-soft);
+    font-style: italic;
+    padding-left: 10px;
+    border-left: 3px solid var(--accent-soft);
+  }
+
+  .history-section {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    border: 1px solid var(--border-soft);
+    margin-bottom: 16px;
+  }
+  .history-section summary {
+    font-weight: 600;
+    color: var(--text-soft);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .history-list {
+    margin-top: 12px;
+    max-height: 240px;
+    overflow-y: auto;
+    font-size: 14px;
+  }
+  .history-list .h-item {
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border-soft);
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+  .history-list .h-item .h-idx {
+    color: var(--text-faint);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    min-width: 28px;
+  }
+  .history-list .h-item .h-cat {
+    font-size: 11px;
+    color: var(--primary-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    min-width: 60px;
+  }
+  .history-list .h-item .h-text { color: var(--text); flex: 1; }
+
+  @media (max-width: 520px) {
+    .spin-display .topic-text { font-size: 22px; }
+    .brand h1 { font-size: 20px; }
+    .spin-stage { padding: 24px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <h1>English Spin</h1>
+      <span class="subtitle">40-day practice</span>
+    </div>
+    <div class="streak-badge">Done: <strong id="done-count">0</strong> / 200</div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="spinner">Spinner</button>
+    <button class="tab" data-tab="daily">Daily Talk</button>
+    <button class="tab" data-tab="trip">Trip Phrases</button>
+    <button class="tab" data-tab="people">Meeting People</button>
+    <button class="tab" data-tab="vocab">Vocabulary</button>
+  </nav>
+
+  <main>
+    <!-- ========== SPINNER TAB ========== -->
+    <section id="tab-spinner" class="tab-content active">
+      <div class="spin-stage">
+        <div class="spin-display" id="spin-display">
+          <div class="idle-hint">Tap Spin for your topic</div>
+          <div class="idle-sub">10 minutes to prep, then record a 3-5 min explanation</div>
+        </div>
+        <div class="spin-action">
+          <button class="spin-btn" id="spin-btn">Spin for a Topic</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat"><strong id="remaining-count">200</strong><span>topics left</span></div>
+        <button class="reset-link" id="reset-btn">Reset history</button>
+      </div>
+
+      <div class="work-panel" id="work-panel">
+        <h3>Prep &amp; Record</h3>
+
+        <div class="timer-wrap">
+          <div class="timer-ring">
+            <svg viewBox="0 0 100 100">
+              <circle class="bg-ring" cx="50" cy="50" r="42"></circle>
+              <circle class="fg-ring" cx="50" cy="50" r="42"
+                stroke-dasharray="263.9" stroke-dashoffset="0" id="timer-fg"></circle>
+            </svg>
+            <div class="time-label" id="timer-label">10:00</div>
+          </div>
+          <div class="timer-controls">
+            <button class="btn-sm primary" id="timer-start">Start 10-min prep</button>
+            <button class="btn-sm" id="timer-pause">Pause</button>
+            <button class="btn-sm" id="timer-reset">Reset timer</button>
+          </div>
+        </div>
+
+        <div class="video-area">
+          <div class="video-controls">
+            <button class="btn-sm accent" id="rec-start">Record video</button>
+            <button class="btn-sm" id="rec-stop" style="display:none">Stop recording</button>
+            <span class="rec-indicator" id="rec-indicator">
+              <span class="rec-dot"></span>
+              <span>Recording</span>
+              <span class="rec-timer" id="rec-timer">00:00</span>
+            </span>
+          </div>
+          <video class="video-el" id="video-live" autoplay muted playsinline></video>
+          <video class="video-el" id="video-playback" controls playsinline></video>
+          <div id="download-wrap"></div>
+          <div class="status-note" id="rec-status" style="display:none"></div>
+        </div>
+
+        <div style="margin-top: 16px; display: flex; gap: 8px;">
+          <button class="btn-sm primary" id="mark-done">Mark as done &amp; next</button>
+        </div>
+      </div>
+
+      <details class="history-section">
+        <summary>Topics you've practised</summary>
+        <div class="history-list" id="history-list"></div>
+      </details>
+    </section>
+
+    <!-- ========== DAILY CONVERSATIONS ========== -->
+    <section id="tab-daily" class="tab-content">
+      <div class="section-intro">
+        Short, realistic dialogues for the moments that come up every day. Read them aloud twice. Memorise the key phrases — those become your reflexes.
+      </div>
+      <div id="daily-list"></div>
+    </section>
+
+    <!-- ========== TRIP PHRASES ========== -->
+    <section id="tab-trip" class="tab-content">
+      <div class="section-intro">
+        Travel scenarios — airport, hotel, restaurant, lost and found. Each has a dialogue to practise and phrases to steal.
+      </div>
+      <div id="trip-list"></div>
+    </section>
+
+    <!-- ========== MEETING PEOPLE ========== -->
+    <section id="tab-people" class="tab-content">
+      <div class="section-intro">
+        How to introduce yourself, break the ice, keep a chat going, and end it without awkwardness.
+      </div>
+      <div id="people-list"></div>
+    </section>
+
+    <!-- ========== VOCABULARY ========== -->
+    <section id="tab-vocab" class="tab-content">
+      <div class="section-intro">
+        Daily-life words and phrases with meanings and example sentences. Pick a category and learn 5-10 a day.
+      </div>
+      <div class="vocab-tabs" id="vocab-tabs"></div>
+      <div class="vocab-list" id="vocab-list"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+// ============ DATA ============
+
+const TOPICS = [
+  // AI / TECH (70)
+  { cat: "ai", text: "How does ChatGPT actually work, in simple terms?" },
+  { cat: "ai", text: "The difference between AI, machine learning, and deep learning" },
+  { cat: "ai", text: "What is a neural network, in a way a child could understand?" },
+  { cat: "ai", text: "How are large language models trained?" },
+  { cat: "ai", text: "What makes GPT-4 different from GPT-3?" },
+  { cat: "ai", text: "AI agents versus chatbots — what's the real difference?" },
+  { cat: "ai", text: "Why do GPUs matter so much for AI?" },
+  { cat: "ai", text: "Is prompt engineering a real skill or just hype?" },
+  { cat: "ai", text: "What is RAG (retrieval-augmented generation)?" },
+  { cat: "ai", text: "Open source vs closed AI models — which wins?" },
+  { cat: "ai", text: "What does it mean to fine-tune a model?" },
+  { cat: "ai", text: "Multimodal AI — why combining text, image and audio matters" },
+  { cat: "ai", text: "Can AI be truly creative, or is it just copying?" },
+  { cat: "ai", text: "The chip war — Taiwan, the US and China" },
+  { cat: "ai", text: "Why Nvidia dominates the AI hardware market" },
+  { cat: "ai", text: "The TSMC story and why it matters to the world" },
+  { cat: "ai", text: "AI in healthcare today — real uses, not hype" },
+  { cat: "ai", text: "Self-driving cars — where are we really?" },
+  { cat: "ai", text: "Robotics progress in Japan and Taiwan" },
+  { cat: "ai", text: "Humanoid robots — why they're having a moment" },
+  { cat: "ai", text: "Drone technology and where it's going" },
+  { cat: "ai", text: "Computer vision in your daily life" },
+  { cat: "ai", text: "Face recognition — convenience vs privacy" },
+  { cat: "ai", text: "Voice assistants compared (Siri, Alexa, Google)" },
+  { cat: "ai", text: "How recommendation systems know what you'll like" },
+  { cat: "ai", text: "Deepfakes and the dangers they create" },
+  { cat: "ai", text: "AI and copyright — who owns what?" },
+  { cat: "ai", text: "Will AI take jobs, or create them?" },
+  { cat: "ai", text: "The AI startup boom in India" },
+  { cat: "ai", text: "India's national AI mission" },
+  { cat: "ai", text: "Agent frameworks — what are they?" },
+  { cat: "ai", text: "The data-centre boom powering AI" },
+  { cat: "ai", text: "Edge AI versus cloud AI" },
+  { cat: "ai", text: "AI safety and alignment explained" },
+  { cat: "ai", text: "AI in agriculture — a real use case" },
+  { cat: "ai", text: "The idea of smart cities" },
+  { cat: "ai", text: "AI tutors and personalised learning" },
+  { cat: "ai", text: "Image generation models — how they work" },
+  { cat: "ai", text: "Video generation AI — Sora and what comes next" },
+  { cat: "ai", text: "Code-generation AI (Copilot, Cursor, Claude Code)" },
+  { cat: "ai", text: "Why AI startups raise so much money" },
+  { cat: "ai", text: "Apple's AI strategy — why so quiet?" },
+  { cat: "ai", text: "Google vs OpenAI vs Anthropic" },
+  { cat: "ai", text: "Reinforcement learning, simply explained" },
+  { cat: "ai", text: "Natural language processing today" },
+  { cat: "ai", text: "Transformers — the architecture, not the robots" },
+  { cat: "ai", text: "What is the attention mechanism?" },
+  { cat: "ai", text: "Why AI benchmarks often mislead" },
+  { cat: "ai", text: "AI hallucinations — why they happen" },
+  { cat: "ai", text: "What is a context window?" },
+  { cat: "ai", text: "Tokens and tokenisation" },
+  { cat: "ai", text: "What is an embedding, really?" },
+  { cat: "ai", text: "Vector databases — what do they do?" },
+  { cat: "ai", text: "AI running on your phone — how?" },
+  { cat: "ai", text: "The electricity cost of AI" },
+  { cat: "ai", text: "Can AI really reason, or just pattern-match?" },
+  { cat: "ai", text: "The chatbot era vs the agent era" },
+  { cat: "ai", text: "AI for climate science" },
+  { cat: "ai", text: "Quantum computing — the basics" },
+  { cat: "ai", text: "Web3 — hype vs reality in 2026" },
+  { cat: "ai", text: "Augmented reality — practical use cases" },
+  { cat: "ai", text: "Virtual reality's slow comeback" },
+  { cat: "ai", text: "Space tech and AI" },
+  { cat: "ai", text: "Autonomous warehouses (Amazon, Alibaba)" },
+  { cat: "ai", text: "Robotics for elderly care" },
+  { cat: "ai", text: "The future of programming jobs" },
+  { cat: "ai", text: "AI ethics — in practice, not theory" },
+  { cat: "ai", text: "Physical AI and embodied intelligence" },
+  { cat: "ai", text: "What AI still can't do (and probably won't soon)" },
+  { cat: "ai", text: "The business model of AI research labs" },
+  { cat: "ai", text: "Why 'open weights' matters" },
+
+  // DAILY LIFE (35)
+  { cat: "life", text: "My typical morning routine" },
+  { cat: "life", text: "My favourite comfort food and why" },
+  { cat: "life", text: "The best book I've ever read" },
+  { cat: "life", text: "A movie that changed how I think" },
+  { cat: "life", text: "A teacher I'll never forget" },
+  { cat: "life", text: "What I do when I'm stressed" },
+  { cat: "life", text: "A habit I'm trying to build" },
+  { cat: "life", text: "A habit I'm trying to break" },
+  { cat: "life", text: "My best friend and how we met" },
+  { cat: "life", text: "The best gift I ever received" },
+  { cat: "life", text: "If I had one completely free day" },
+  { cat: "life", text: "Something I'm genuinely proud of" },
+  { cat: "life", text: "A mistake I learned from" },
+  { cat: "life", text: "My daily commute" },
+  { cat: "life", text: "My favourite kind of weather" },
+  { cat: "life", text: "A place I really want to visit someday" },
+  { cat: "life", text: "What I miss most about home" },
+  { cat: "life", text: "My favourite memory from school" },
+  { cat: "life", text: "A skill I want to learn next" },
+  { cat: "life", text: "How I spend my evenings" },
+  { cat: "life", text: "Something that made me laugh recently" },
+  { cat: "life", text: "A small pleasure in my day" },
+  { cat: "life", text: "A song that means a lot to me" },
+  { cat: "life", text: "The last time I was really nervous" },
+  { cat: "life", text: "A compliment I'll never forget" },
+  { cat: "life", text: "My relationship with social media" },
+  { cat: "life", text: "How I actually use my phone" },
+  { cat: "life", text: "What kind of friend I try to be" },
+  { cat: "life", text: "A time I had to be brave" },
+  { cat: "life", text: "My ideal weekend" },
+  { cat: "life", text: "What I'd tell my younger self" },
+  { cat: "life", text: "The best advice I've ever received" },
+  { cat: "life", text: "A family tradition" },
+  { cat: "life", text: "Something I'm bad at (and don't mind)" },
+  { cat: "life", text: "The place I feel most at peace" },
+
+  // OPINION / DEBATE (30)
+  { cat: "opinion", text: "Is remote work really better than office work?" },
+  { cat: "opinion", text: "Social media — net positive or negative?" },
+  { cat: "opinion", text: "Is a college degree still worth it?" },
+  { cat: "opinion", text: "Should voting be mandatory?" },
+  { cat: "opinion", text: "City life vs village life — which is better?" },
+  { cat: "opinion", text: "Arranged marriage vs love marriage" },
+  { cat: "opinion", text: "Should schools teach coding as early as maths?" },
+  { cat: "opinion", text: "Is going abroad for studies worth the cost?" },
+  { cat: "opinion", text: "Work-life balance in startups — is it possible?" },
+  { cat: "opinion", text: "Early riser vs night owl" },
+  { cat: "opinion", text: "Books vs their movie adaptations" },
+  { cat: "opinion", text: "Should animals be kept in zoos?" },
+  { cat: "opinion", text: "Is competition between kids good or harmful?" },
+  { cat: "opinion", text: "Cash vs cashless society" },
+  { cat: "opinion", text: "Should children have smartphones?" },
+  { cat: "opinion", text: "Should fast food be regulated?" },
+  { cat: "opinion", text: "Is privacy dead in the digital age?" },
+  { cat: "opinion", text: "Should cars be banned from city centres?" },
+  { cat: "opinion", text: "Minimalism — philosophy or trend?" },
+  { cat: "opinion", text: "Is failure really the best teacher?" },
+  { cat: "opinion", text: "Public vs private healthcare" },
+  { cat: "opinion", text: "Should the voting age be lowered to 16?" },
+  { cat: "opinion", text: "Are influencer careers real jobs?" },
+  { cat: "opinion", text: "Is streaming killing cinema?" },
+  { cat: "opinion", text: "Is AI too dangerous to open-source?" },
+  { cat: "opinion", text: "Should schools stop giving homework?" },
+  { cat: "opinion", text: "Should we try to colonise Mars?" },
+  { cat: "opinion", text: "The 4-day work week — would it really work?" },
+  { cat: "opinion", text: "Is religion compatible with science?" },
+  { cat: "opinion", text: "Can a country be too democratic?" },
+
+  // TRAVEL / CULTURE (25)
+  { cat: "travel", text: "Culture shock I've experienced" },
+  { cat: "travel", text: "Indian street food vs Taiwanese night markets" },
+  { cat: "travel", text: "Planning my ideal trip to Japan" },
+  { cat: "travel", text: "What I'd pack for a long trip" },
+  { cat: "travel", text: "Travelling solo vs with friends" },
+  { cat: "travel", text: "The best way to get to know a new country" },
+  { cat: "travel", text: "My travel bucket list" },
+  { cat: "travel", text: "Train travel in India" },
+  { cat: "travel", text: "High-speed rail in Taiwan" },
+  { cat: "travel", text: "The hardest part of living abroad" },
+  { cat: "travel", text: "How Indian weddings actually work" },
+  { cat: "travel", text: "Festivals I celebrate and why" },
+  { cat: "travel", text: "Taiwanese breakfast — a quick tour" },
+  { cat: "travel", text: "Learning Mandarin — my experience so far" },
+  { cat: "travel", text: "Communicating without a shared language" },
+  { cat: "travel", text: "Public transport around the world" },
+  { cat: "travel", text: "Why I chose Taiwan for exchange" },
+  { cat: "travel", text: "Monsoon season in India" },
+  { cat: "travel", text: "Tea culture in different countries" },
+  { cat: "travel", text: "Night markets — what to try first" },
+  { cat: "travel", text: "The best kind of souvenir" },
+  { cat: "travel", text: "A travel disaster story" },
+  { cat: "travel", text: "How weather shapes culture" },
+  { cat: "travel", text: "Religious diversity in India" },
+  { cat: "travel", text: "The food I miss most from home" },
+
+  // SCIENCE / GENERAL (20)
+  { cat: "science", text: "How vaccines actually work" },
+  { cat: "science", text: "Climate change — the basics" },
+  { cat: "science", text: "Why we dream" },
+  { cat: "science", text: "How electricity gets to your home" },
+  { cat: "science", text: "The human brain in simple terms" },
+  { cat: "science", text: "How the internet works, under the hood" },
+  { cat: "science", text: "How GPS knows where you are" },
+  { cat: "science", text: "The water cycle" },
+  { cat: "science", text: "Renewable energy sources explained" },
+  { cat: "science", text: "How batteries work" },
+  { cat: "science", text: "Earthquakes — why they happen" },
+  { cat: "science", text: "The theory of evolution, simply" },
+  { cat: "science", text: "Why time zones exist" },
+  { cat: "science", text: "How WiFi actually works" },
+  { cat: "science", text: "The immune system in simple terms" },
+  { cat: "science", text: "How a plane stays in the air" },
+  { cat: "science", text: "Why we need sleep" },
+  { cat: "science", text: "Antibiotic resistance — why it matters" },
+  { cat: "science", text: "How the stock market works" },
+  { cat: "science", text: "Black holes, explained" },
+
+  // CAREER / BUSINESS (20)
+  { cat: "career", text: "What makes a great startup idea?" },
+  { cat: "career", text: "My first-ever paid work" },
+  { cat: "career", text: "Why India produces so many engineers" },
+  { cat: "career", text: "The gig economy today" },
+  { cat: "career", text: "Freelancing vs full-time work" },
+  { cat: "career", text: "Building a personal brand online" },
+  { cat: "career", text: "Why most startups fail" },
+  { cat: "career", text: "How to prepare for a job interview" },
+  { cat: "career", text: "Networking without being awkward" },
+  { cat: "career", text: "The future of work" },
+  { cat: "career", text: "Should you start a company young?" },
+  { cat: "career", text: "Side projects — worth the time?" },
+  { cat: "career", text: "Public speaking tips that actually work" },
+  { cat: "career", text: "How to negotiate your salary" },
+  { cat: "career", text: "Choosing a career direction" },
+  { cat: "career", text: "Why mentorship matters" },
+  { cat: "career", text: "How to build a portfolio that stands out" },
+  { cat: "career", text: "Remote work for Indian freelancers" },
+  { cat: "career", text: "How AI will change careers" },
+  { cat: "career", text: "My 5-year plan" }
+];
+
+const CAT_LABELS = {
+  ai: "AI & Tech",
+  life: "Daily Life",
+  opinion: "Opinion",
+  travel: "Travel",
+  science: "Science",
+  career: "Career"
+};
+
+// ============ DAILY CONVERSATIONS ============
+const DAILY = [
+  {
+    title: "Ordering coffee at a café",
+    sub: "Short, friendly, done in 30 seconds.",
+    dialogue: [
+      ["Barista", "Hi, what can I get you?"],
+      ["You", "Hey, could I get a medium latte, please?"],
+      ["Barista", "For here or to go?"],
+      ["You", "To go, thanks. Can I have oat milk instead?"],
+      ["Barista", "Sure. Anything else?"],
+      ["You", "That's it, thanks."]
+    ],
+    phrases: [
+      ["Could I get...", "polite way to order anything"],
+      ["To go / for here", "takeaway or stay in"],
+      ["Instead of X", "swapping one thing for another"],
+      ["That's it, thanks", "ends the order politely"],
+      ["Keep the change", "when paying cash"]
+    ]
+  },
+  {
+    title: "Making small talk with a stranger",
+    sub: "In a lift, waiting in line, next to someone in class.",
+    dialogue: [
+      ["You", "Hey, is it always this busy on Fridays?"],
+      ["Them", "Yeah, pretty much. First time here?"],
+      ["You", "Yeah, I just moved here a couple of months ago."],
+      ["Them", "Oh nice, where are you from?"],
+      ["You", "India, originally. I'm on exchange at CCU."],
+      ["Them", "Cool — how are you finding it so far?"]
+    ],
+    phrases: [
+      ["Is it always this...?", "safe weather/crowd opener"],
+      ["First time here?", "easy way to ask without being nosy"],
+      ["How are you finding it?", "asks for their opinion naturally"],
+      ["A couple of months ago", "vague but natural time marker"],
+      ["Originally from...", "for where-you're-from questions"]
+    ]
+  },
+  {
+    title: "Scheduling a meeting",
+    sub: "Asking someone to find a time that works.",
+    dialogue: [
+      ["You", "Hey, do you have 20 minutes this week to go over the project?"],
+      ["Them", "Sure. How about Thursday afternoon?"],
+      ["You", "Thursday works. Would 3 pm suit you?"],
+      ["Them", "Can we make it 3.30? I have another call ending at 3."],
+      ["You", "3.30 it is. I'll send you a calendar invite."]
+    ],
+    phrases: [
+      ["Do you have 20 minutes to...", "polite ask for time"],
+      ["How about [day]?", "suggests a time softly"],
+      ["Does [time] suit you?", "checks if it works for them"],
+      ["Can we make it [time] instead?", "asks for a change politely"],
+      ["I'll send you an invite", "closes the loop"]
+    ]
+  },
+  {
+    title: "Asking a favour politely",
+    sub: "When you need help without sounding pushy.",
+    dialogue: [
+      ["You", "Hey, could I ask you a quick favour?"],
+      ["Them", "Yeah, what's up?"],
+      ["You", "I'm in a bit of a jam — could you cover my 4 pm class? I have to pick up a parcel."],
+      ["Them", "Sure, no problem."],
+      ["You", "Thanks a ton, I really owe you one."]
+    ],
+    phrases: [
+      ["Could I ask you a quick favour?", "soft opener"],
+      ["I'm in a bit of a jam", "casual way to say 'I'm stuck'"],
+      ["Would you mind...?", "very polite ask"],
+      ["Thanks a ton", "warmer than just 'thanks'"],
+      ["I owe you one", "promises a return favour"]
+    ]
+  },
+  {
+    title: "Declining an invitation politely",
+    sub: "Saying no without closing the door.",
+    dialogue: [
+      ["Them", "We're going out for dinner tomorrow night, want to join?"],
+      ["You", "Oh, that sounds great, but I already have plans tomorrow."],
+      ["Them", "No worries. Maybe next time."],
+      ["You", "Definitely — let me know when you're going out again."]
+    ],
+    phrases: [
+      ["That sounds great, but...", "softens the no"],
+      ["I already have plans", "safe reason, no details needed"],
+      ["Maybe next time", "keeps the door open"],
+      ["Count me in next time", "promises to join later"],
+      ["Rain check?", "casual: 'can we do this another day?'"]
+    ]
+  },
+  {
+    title: "Complaining about something",
+    sub: "In a shop, a restaurant, or with a service.",
+    dialogue: [
+      ["You", "Excuse me, I think there's a problem with my order."],
+      ["Staff", "Oh, what happened?"],
+      ["You", "I asked for it without onions, but there are onions in it."],
+      ["Staff", "I'm so sorry, I'll have the kitchen remake it right away."],
+      ["You", "Thanks, I appreciate it."]
+    ],
+    phrases: [
+      ["Excuse me, there's a problem with...", "polite opener"],
+      ["I asked for it without X", "makes the mistake clear"],
+      ["Is there any way you could...", "softens a request"],
+      ["I appreciate it", "warmer than 'thanks'"],
+      ["It's not a big deal, but...", "lets you raise an issue gently"]
+    ]
+  },
+  {
+    title: "Agreeing and disagreeing",
+    sub: "In a discussion, without being rude.",
+    dialogue: [
+      ["Them", "I think everyone should learn to code."],
+      ["You", "I see where you're coming from, but I'm not sure about 'everyone'. I'd say everyone should learn how computers think, not necessarily write code."],
+      ["Them", "Yeah, that's a fair point."],
+      ["You", "And honestly, with AI now, writing code might become less important anyway."]
+    ],
+    phrases: [
+      ["I see where you're coming from, but...", "polite disagreement"],
+      ["That's a fair point", "acknowledging their side"],
+      ["I'd say... rather than...", "offering a softer version"],
+      ["Honestly, I think...", "signals your real opinion"],
+      ["I'm with you on that", "casual agreement"]
+    ]
+  },
+  {
+    title: "Phone call basics",
+    sub: "Answering, holding, taking a message.",
+    dialogue: [
+      ["You", "Hello, this is Vivek speaking."],
+      ["Them", "Hi Vivek, is Priya around?"],
+      ["You", "She's not in right now. Can I take a message?"],
+      ["Them", "Yeah, could you tell her the meeting's moved to 4 pm?"],
+      ["You", "4 pm, got it. I'll pass it on."]
+    ],
+    phrases: [
+      ["This is X speaking", "when you answer"],
+      ["Is X around?", "casual way to ask for someone"],
+      ["Can I take a message?", "offer to help"],
+      ["Hold on a second", "when you need to pause"],
+      ["I'll pass it on", "promises to relay the message"]
+    ]
+  },
+  {
+    title: "Checking in on a friend",
+    sub: "When you haven't talked in a while.",
+    dialogue: [
+      ["You", "Hey, haven't heard from you in ages — how have you been?"],
+      ["Them", "I know, sorry, work has been crazy. You?"],
+      ["You", "Same here, honestly. Was thinking we should catch up soon."],
+      ["Them", "Definitely. Coffee this weekend?"],
+      ["You", "Sounds like a plan."]
+    ],
+    phrases: [
+      ["Haven't heard from you in ages", "warm, friendly opener"],
+      ["How have you been?", "softer than 'how are you'"],
+      ["Work has been crazy", "safe reason for silence"],
+      ["Let's catch up soon", "makes a plan"],
+      ["Sounds like a plan", "confirms casually"]
+    ]
+  },
+  {
+    title: "Ending a conversation politely",
+    sub: "Without just walking away.",
+    dialogue: [
+      ["You", "Anyway, I should probably head out — I've got a class in 10 minutes."],
+      ["Them", "Oh sure, no worries. It was really nice chatting."],
+      ["You", "Same here — let's grab coffee sometime next week?"],
+      ["Them", "For sure. Text me whenever."],
+      ["You", "Will do. Take care!"]
+    ],
+    phrases: [
+      ["Anyway, I should head out", "polite exit cue"],
+      ["It was nice chatting", "warm sign-off"],
+      ["Let's grab coffee sometime", "soft future plan"],
+      ["Text me whenever", "open invite, no pressure"],
+      ["Take care!", "warm goodbye"]
+    ]
+  }
+];
+
+// ============ TRIP PHRASES ============
+const TRIP = [
+  {
+    title: "Airport check-in",
+    sub: "At the counter with your passport and ticket.",
+    dialogue: [
+      ["Agent", "Good morning, can I see your passport, please?"],
+      ["You", "Sure, here you go."],
+      ["Agent", "Are you checking in any bags?"],
+      ["You", "Just one, and I'll have this carry-on with me."],
+      ["Agent", "Window or aisle seat?"],
+      ["You", "Aisle, please. And could I get a vegetarian meal?"]
+    ],
+    phrases: [
+      ["Here you go", "when handing something over"],
+      ["Checking in bags", "putting bags in the hold"],
+      ["Carry-on", "bag you take onto the plane"],
+      ["Window / aisle seat", "seat preference"],
+      ["Boarding gate / boarding time", "where and when to board"]
+    ]
+  },
+  {
+    title: "Going through immigration",
+    sub: "The questions they always ask.",
+    dialogue: [
+      ["Officer", "What's the purpose of your visit?"],
+      ["You", "I'm here as an exchange student."],
+      ["Officer", "How long will you be staying?"],
+      ["You", "Until January — about five months."],
+      ["Officer", "Where will you be staying?"],
+      ["You", "At the university dormitory in Chiayi."]
+    ],
+    phrases: [
+      ["Purpose of visit", "why you're here"],
+      ["How long will you be staying?", "duration question"],
+      ["I'm here for X", "study / tourism / business"],
+      ["I'll be staying at...", "your address answer"],
+      ["Return ticket", "proof you'll leave"]
+    ]
+  },
+  {
+    title: "Checking into a hotel",
+    sub: "At reception, with a booking.",
+    dialogue: [
+      ["You", "Hi, I have a reservation under the name Vivek Reddy."],
+      ["Staff", "Let me check. Yes, two nights, correct?"],
+      ["You", "That's right. Is breakfast included?"],
+      ["Staff", "Yes, it's from 7 to 10 in the ground floor restaurant."],
+      ["You", "Great. And what's the WiFi password?"],
+      ["Staff", "It's on this card. Check-out is by 11 am."]
+    ],
+    phrases: [
+      ["I have a reservation under...", "standard opener"],
+      ["Is breakfast included?", "common hotel question"],
+      ["What time is check-out?", "when you need to leave"],
+      ["Could I get an early check-in?", "if you arrive early"],
+      ["Could I leave my bags here?", "after checkout"]
+    ]
+  },
+  {
+    title: "Ordering at a restaurant",
+    sub: "Beyond pointing at the menu.",
+    dialogue: [
+      ["Server", "Are you ready to order?"],
+      ["You", "Yes. Could I have the chicken curry, and what would you recommend to go with it?"],
+      ["Server", "The garlic naan is popular with that."],
+      ["You", "Perfect. I'll go with that. And some still water, please."],
+      ["Server", "Any starters?"],
+      ["You", "Not for now, thanks. Could we get the bill whenever you have a moment?"]
+    ],
+    phrases: [
+      ["What would you recommend?", "lets them help"],
+      ["I'll go with X", "natural way to order"],
+      ["Still / sparkling water", "flat or fizzy"],
+      ["Could we get the bill?", "asking to pay"],
+      ["Keep the change / is service included?", "about tipping"]
+    ]
+  },
+  {
+    title: "Asking for directions",
+    sub: "When you're lost on a street.",
+    dialogue: [
+      ["You", "Excuse me, sorry to bother you — do you know how to get to the train station?"],
+      ["Them", "Sure. Go straight down this road for about five minutes, then take a left at the big bank."],
+      ["You", "Straight, then left at the bank — got it. Is it walkable?"],
+      ["Them", "Yeah, it's maybe a ten-minute walk."],
+      ["You", "Thanks so much, that's a huge help."]
+    ],
+    phrases: [
+      ["Sorry to bother you", "warm opener for strangers"],
+      ["Do you know how to get to...?", "asks directions"],
+      ["Go straight / take a left / take a right", "basic directions"],
+      ["Is it walkable?", "can I walk from here"],
+      ["That's a huge help", "warm thank you"]
+    ]
+  },
+  {
+    title: "Taking public transport",
+    sub: "Buses, trains, metros.",
+    dialogue: [
+      ["You", "Excuse me, does this bus go to the night market?"],
+      ["Driver", "Yes, it's about seven stops from here."],
+      ["You", "How much is the fare?"],
+      ["Driver", "30 NT."],
+      ["You", "Could you let me know when we get there? I'm not sure where to get off."],
+      ["Driver", "Sure, I'll give you a shout."]
+    ],
+    phrases: [
+      ["Does this X go to Y?", "checks route"],
+      ["How much is the fare?", "ticket cost"],
+      ["Where do I get off?", "stop question"],
+      ["Could you let me know when we get there?", "polite ask for help"],
+      ["One-way / return / round-trip", "ticket types"]
+    ]
+  },
+  {
+    title: "Shopping and bargaining",
+    sub: "Markets, small shops.",
+    dialogue: [
+      ["You", "Hi, how much is this one?"],
+      ["Seller", "500 rupees."],
+      ["You", "That's a bit more than I was hoping to spend. Would you take 350?"],
+      ["Seller", "I can do 450."],
+      ["You", "How about 400? I'll take two."],
+      ["Seller", "Alright, 400 each — deal."]
+    ],
+    phrases: [
+      ["That's a bit more than I was hoping to spend", "softens the counter-offer"],
+      ["Would you take X?", "polite bargaining"],
+      ["How about X?", "another counter"],
+      ["I'll take two / three", "quantity commitment"],
+      ["Deal", "closes the deal"]
+    ]
+  },
+  {
+    title: "Lost or forgotten item",
+    sub: "When something's missing.",
+    dialogue: [
+      ["You", "Excuse me, I think I left my jacket here yesterday — a black one, with a zipper."],
+      ["Staff", "Let me check lost and found. One moment."],
+      ["Staff", "Is this it?"],
+      ["You", "Yes! Thank you so much, I thought I'd lost it for good."]
+    ],
+    phrases: [
+      ["I think I left X here", "polite way to ask"],
+      ["Lost and found", "the place where stuff is kept"],
+      ["I thought I'd lost it for good", "I thought it was gone forever"],
+      ["Did anyone turn it in?", "has someone returned it"],
+      ["Could you hold it for me?", "keep it till I come back"]
+    ]
+  },
+  {
+    title: "Making local friends while travelling",
+    sub: "In a hostel, café, or on a tour.",
+    dialogue: [
+      ["You", "Hey, mind if I sit here?"],
+      ["Them", "Not at all. Are you travelling alone?"],
+      ["You", "Yeah, first time in Taiwan. How about you?"],
+      ["Them", "Same. Three days in. Have you been to the night market yet?"],
+      ["You", "Not yet. Any favourites?"],
+      ["Them", "Oh, you've got to try the bubble tea at the end of the street."]
+    ],
+    phrases: [
+      ["Mind if I sit here?", "polite seat ask"],
+      ["Are you travelling alone?", "starter question"],
+      ["Have you been to X yet?", "shared-experience starter"],
+      ["You've got to try...", "strong recommendation"],
+      ["We should hang out sometime", "soft plan"]
+    ]
+  },
+  {
+    title: "Hotel checkout and sorting the bill",
+    sub: "Leaving smoothly.",
+    dialogue: [
+      ["You", "Hi, I'd like to check out, please. Room 302."],
+      ["Staff", "Sure. Here's your bill — could you have a look?"],
+      ["You", "I think there's a small mistake — I didn't order room service last night."],
+      ["Staff", "You're right, apologies. Let me fix that."],
+      ["You", "No worries. Also, could you call a taxi to the airport?"]
+    ],
+    phrases: [
+      ["I'd like to check out", "standard opener"],
+      ["Could you have a look?", "asks them to verify"],
+      ["There's a small mistake", "soft correction"],
+      ["Let me fix that", "when you're correcting"],
+      ["Could you call a taxi?", "asking for transport"]
+    ]
+  }
+];
+
+// ============ MEETING PEOPLE ============
+const PEOPLE = [
+  {
+    title: "Self-introduction — casual",
+    sub: "At a party, in a hostel, meeting a friend of a friend.",
+    dialogue: [
+      ["You", "Hey, I'm Vivek. Nice to meet you."],
+      ["Them", "Nice to meet you too — I'm Sarah."],
+      ["You", "So how do you know everyone here?"],
+      ["Them", "Through work mostly. What about you?"],
+      ["You", "I just moved to Taiwan a few months ago — still figuring the place out."]
+    ],
+    phrases: [
+      ["I'm X, nice to meet you", "always works"],
+      ["How do you know everyone here?", "great opener at a gathering"],
+      ["I'm still figuring the place out", "warm admission"],
+      ["What about you?", "turn the question around"],
+      ["It's really good to put a face to the name", "if you've emailed or chatted before"]
+    ]
+  },
+  {
+    title: "Self-introduction — professional",
+    sub: "At a meetup, conference, or new workplace.",
+    dialogue: [
+      ["You", "Hi, I'm Vivek Reddy — I work on AI products, mainly around agents and RAG."],
+      ["Them", "Oh nice, I'm Emma. I'm a product manager at a fintech startup."],
+      ["You", "Cool — how did you end up in fintech?"],
+      ["Them", "Long story, but short version: I liked the problem space."],
+      ["You", "I feel that. Who are you here with today?"]
+    ],
+    phrases: [
+      ["I work on X, mainly around Y", "specific is better than vague"],
+      ["How did you end up in X?", "warm, open-ended"],
+      ["I feel that", "casual 'I get it'"],
+      ["What brings you here today?", "classic event opener"],
+      ["Who are you here with?", "finds common ground"]
+    ]
+  },
+  {
+    title: "Self-introduction — student",
+    sub: "At orientation, in class, campus events.",
+    dialogue: [
+      ["You", "Hey, I'm Vivek. I'm on exchange from India — I'm in the CS department."],
+      ["Them", "Welcome! I'm Chen, I'm a second-year here."],
+      ["You", "Nice to meet you. What's it like, studying here?"],
+      ["Them", "Pretty good overall. Which classes are you taking?"],
+      ["You", "Mandarin, UAV programming, and ML. A bit all over the place."]
+    ],
+    phrases: [
+      ["I'm on exchange from X", "clear intro for exchange students"],
+      ["What's it like studying here?", "shows curiosity"],
+      ["A bit all over the place", "casual way to say 'varied'"],
+      ["Which classes are you taking?", "common ground"],
+      ["Any professors you'd recommend?", "useful follow-up"]
+    ]
+  },
+  {
+    title: "Ice-breaker questions that work",
+    sub: "Beyond 'what do you do' — things people actually enjoy answering.",
+    dialogue: [
+      ["You", "What's been the highlight of your week?"],
+      ["You", "Have you been on any good trips recently?"],
+      ["You", "What's a show or book you've been into lately?"],
+      ["You", "Are you originally from here, or did you move?"],
+      ["You", "What got you into [their job / their hobby]?"],
+      ["You", "What's something most people don't know about you?"]
+    ],
+    phrases: [
+      ["Highlight of your week", "better than 'how's your week?'"],
+      ["What got you into X?", "lets them tell a story"],
+      ["Something most people don't know about you", "fun, unexpected"],
+      ["What have you been up to lately?", "open-ended"],
+      ["Working on anything interesting?", "great for professionals"]
+    ]
+  },
+  {
+    title: "Follow-up questions that keep it going",
+    sub: "After they answer, don't let it die.",
+    dialogue: [
+      ["Them", "I just got back from a trip to Vietnam."],
+      ["You", "Oh nice — what was the best part?"],
+      ["You", "How long were you there?"],
+      ["You", "What made you pick Vietnam specifically?"],
+      ["You", "Would you go back?"],
+      ["You", "Any recommendations if I ever go?"]
+    ],
+    phrases: [
+      ["What was the best part?", "always works"],
+      ["How did that come about?", "asks for the backstory"],
+      ["Tell me more about X", "signals you're interested"],
+      ["What was that like?", "invites a story"],
+      ["Would you do it again?", "evaluative, personal"]
+    ]
+  },
+  {
+    title: "Ending a conversation without being awkward",
+    sub: "Clean exit, warm vibes.",
+    dialogue: [
+      ["You", "This has been really nice — I should probably go find my friends."],
+      ["Them", "Of course, go ahead. Really glad we talked."],
+      ["You", "Likewise. Are you on Instagram? I'll find you."],
+      ["Them", "Yeah, I'm Sarah underscore M."],
+      ["You", "Perfect. Catch you later!"]
+    ],
+    phrases: [
+      ["This has been really nice", "warm wrap-up"],
+      ["I should go find my friends", "soft exit reason"],
+      ["Really glad we talked", "makes them feel good"],
+      ["Are you on X? I'll find you", "exchange details naturally"],
+      ["Catch you later", "casual, warm goodbye"]
+    ]
+  },
+  {
+    title: "Common mistakes to avoid",
+    sub: "Things that quietly make conversations worse.",
+    dialogue: [
+      ["Mistake", "Only asking 'where are you from?' and stopping there"],
+      ["Better", "Ask one real follow-up: 'how long have you been here?' / 'how do you find it compared to home?'"],
+      ["Mistake", "Launching straight into questions about work"],
+      ["Better", "Start lighter — weather, event, the venue — then slide into deeper topics"],
+      ["Mistake", "Saying 'actually' and 'basically' every sentence"],
+      ["Better", "A short pause works better than a filler word"]
+    ],
+    phrases: [
+      ["Say less, smile more", "when unsure"],
+      ["Ask one real follow-up", "this alone changes everything"],
+      ["Lean in, nod, repeat a key word back", "shows you're really listening"],
+      ["Avoid 'actually, basically, like'", "the three big fillers"],
+      ["Short pauses > filler words", "fluency comes from comfort with silence"]
+    ]
+  }
+];
+
+// ============ VOCABULARY ============
+const VOCAB_CATEGORIES = [
+  { id: "phrasal", label: "Phrasal Verbs" },
+  { id: "idioms", label: "Idioms" },
+  { id: "swap", label: "Better Than Basic" },
+  { id: "connect", label: "Connectors" },
+  { id: "feel", label: "Feelings" },
+  { id: "opinion", label: "Opinions" }
+];
+
+const VOCAB = {
+  phrasal: [
+    { term: "figure out", meaning: "work something out, understand it", example: "I'm still trying to figure out how this app works." },
+    { term: "pick up", meaning: "collect / buy / learn casually", example: "Can you pick up some milk on your way home?" },
+    { term: "drop off", meaning: "leave someone or something at a place", example: "I'll drop you off at the station." },
+    { term: "run into", meaning: "meet by chance", example: "I ran into my old classmate at the airport." },
+    { term: "get along", meaning: "have a friendly relationship", example: "She gets along with everyone in the office." },
+    { term: "put up with", meaning: "tolerate something annoying", example: "I don't know how he puts up with the noise." },
+    { term: "catch up", meaning: "meet and share news / get to the same level", example: "Let's catch up over coffee this week." },
+    { term: "drop by", meaning: "visit briefly, without plans", example: "Feel free to drop by my place anytime." },
+    { term: "give up", meaning: "stop trying", example: "I almost gave up on learning the piano." },
+    { term: "look after", meaning: "take care of", example: "Could you look after my dog this weekend?" },
+    { term: "turn down", meaning: "reject / lower the volume", example: "I had to turn down the job offer." },
+    { term: "bring up", meaning: "mention a topic / raise a child", example: "Don't bring up politics at dinner." },
+    { term: "come up with", meaning: "think of (an idea)", example: "She came up with a great solution." },
+    { term: "run out of", meaning: "have no more left", example: "We've run out of coffee." },
+    { term: "call off", meaning: "cancel", example: "They called off the meeting." },
+    { term: "put off", meaning: "postpone", example: "I keep putting off my dentist appointment." },
+    { term: "set up", meaning: "arrange / install", example: "I'll set up a call for Thursday." },
+    { term: "work out", meaning: "exercise / solve / go well", example: "Things worked out in the end." },
+    { term: "hang out", meaning: "spend time casually", example: "Want to hang out after class?" },
+    { term: "show up", meaning: "arrive", example: "He didn't show up to the meeting." },
+    { term: "take off", meaning: "leave quickly / plane departs / become popular", example: "I need to take off — I'm running late." },
+    { term: "sort out", meaning: "organise / resolve", example: "I'll sort out the booking tomorrow." },
+    { term: "look into", meaning: "investigate", example: "I'll look into it and get back to you." },
+    { term: "back up", meaning: "support / make a copy", example: "I'll back you up in the meeting." },
+    { term: "end up", meaning: "finally arrive at a result", example: "We ended up staying for three hours." },
+    { term: "wake up", meaning: "stop sleeping", example: "I wake up at 6 every day." },
+    { term: "wind up", meaning: "end a situation / unexpected result", example: "He wound up moving to Taiwan." },
+    { term: "settle down", meaning: "become calm / start a stable life", example: "The kids finally settled down." },
+    { term: "cut down on", meaning: "reduce", example: "I'm trying to cut down on sugar." },
+    { term: "get over", meaning: "recover from", example: "It took me a week to get over the flu." },
+    { term: "pass out", meaning: "faint / lose consciousness", example: "He almost passed out from the heat." },
+    { term: "chip in", meaning: "contribute money or effort", example: "Everyone chipped in for the gift." },
+    { term: "pull off", meaning: "succeed at something hard", example: "I can't believe she pulled it off." },
+    { term: "fill in", meaning: "complete (a form) / substitute", example: "Can you fill in for me on Friday?" },
+    { term: "go over", meaning: "review carefully", example: "Let's go over the slides one more time." },
+    { term: "hold on", meaning: "wait", example: "Hold on, I need to grab my phone." },
+    { term: "turn up", meaning: "arrive unexpectedly / appear", example: "He turned up at the party uninvited." },
+    { term: "break down", meaning: "stop working / lose composure", example: "My car broke down on the highway." },
+    { term: "mess up", meaning: "make a mistake", example: "Sorry, I messed up the dates." },
+    { term: "stick to", meaning: "continue with (a plan)", example: "I'm trying to stick to my routine." },
+    { term: "get by", meaning: "manage with just enough", example: "I get by with basic Mandarin for now." },
+    { term: "look up to", meaning: "admire", example: "I really look up to my elder cousin." },
+    { term: "point out", meaning: "mention / draw attention to", example: "She pointed out a flaw in my plan." },
+    { term: "let down", meaning: "disappoint", example: "I don't want to let my team down." },
+    { term: "make up", meaning: "invent / reconcile / apply cosmetics", example: "He made up an excuse." },
+    { term: "pull through", meaning: "survive a difficult time", example: "She'll pull through, don't worry." },
+    { term: "run late", meaning: "be behind schedule", example: "I'm running late, see you in 15." },
+    { term: "wear out", meaning: "become tired or damaged from use", example: "These shoes have worn out." },
+    { term: "zone out", meaning: "stop paying attention", example: "I zoned out during the lecture." },
+    { term: "freak out", meaning: "panic / get very upset", example: "Don't freak out, we have time." }
+  ],
+  idioms: [
+    { term: "a piece of cake", meaning: "very easy", example: "The exam was a piece of cake." },
+    { term: "break the ice", meaning: "start a conversation in a new group", example: "A joke is a good way to break the ice." },
+    { term: "cost an arm and a leg", meaning: "very expensive", example: "That phone costs an arm and a leg." },
+    { term: "hit the nail on the head", meaning: "say exactly the right thing", example: "You hit the nail on the head with that analysis." },
+    { term: "under the weather", meaning: "slightly sick", example: "I'm feeling a bit under the weather today." },
+    { term: "a blessing in disguise", meaning: "a good thing that first looked bad", example: "Losing that job was a blessing in disguise." },
+    { term: "beat around the bush", meaning: "avoid saying the main thing", example: "Stop beating around the bush — just tell me." },
+    { term: "call it a day", meaning: "stop working for the day", example: "Let's call it a day and go home." },
+    { term: "cut to the chase", meaning: "get to the point", example: "I'll cut to the chase — we need help." },
+    { term: "get the hang of", meaning: "learn how to do something", example: "I'm finally getting the hang of chopsticks." },
+    { term: "on the same page", meaning: "in agreement / sharing understanding", example: "Let's make sure we're on the same page." },
+    { term: "the ball is in your court", meaning: "it's your turn to decide / act", example: "I've made my offer — the ball is in your court." },
+    { term: "pull someone's leg", meaning: "joke with / tease someone", example: "Relax, I was just pulling your leg." },
+    { term: "miss the boat", meaning: "miss an opportunity", example: "I think we missed the boat on crypto." },
+    { term: "bite the bullet", meaning: "do something hard you've been avoiding", example: "I finally bit the bullet and went to the dentist." },
+    { term: "once in a blue moon", meaning: "very rarely", example: "I eat fast food once in a blue moon." },
+    { term: "the best of both worlds", meaning: "the advantages of two different things", example: "Remote work is the best of both worlds." },
+    { term: "speak of the devil", meaning: "the person we were just talking about has appeared", example: "Oh, speak of the devil — there's Sam!" },
+    { term: "when pigs fly", meaning: "never going to happen", example: "He'll apologise when pigs fly." },
+    { term: "wrap your head around", meaning: "fully understand a complex thing", example: "I still can't wrap my head around quantum physics." },
+    { term: "on the fence", meaning: "undecided", example: "I'm on the fence about going." },
+    { term: "the tip of the iceberg", meaning: "small visible part of a much bigger problem", example: "That bug is just the tip of the iceberg." },
+    { term: "better late than never", meaning: "arriving / doing it late is better than not at all", example: "You finished the course — better late than never!" },
+    { term: "jump on the bandwagon", meaning: "join a popular trend", example: "Everyone's jumping on the AI bandwagon." },
+    { term: "take with a grain of salt", meaning: "don't fully trust", example: "Take online reviews with a grain of salt." },
+    { term: "two cents", meaning: "your opinion", example: "Here's my two cents on the proposal." },
+    { term: "burn bridges", meaning: "destroy relationships for the future", example: "Don't burn bridges with your old employer." },
+    { term: "think outside the box", meaning: "think in a new, creative way", example: "We need to think outside the box on this." },
+    { term: "get cold feet", meaning: "become nervous and back out", example: "He got cold feet before the wedding." },
+    { term: "walk on eggshells", meaning: "be very careful not to upset someone", example: "I've been walking on eggshells around him lately." }
+  ],
+  swap: [
+    { term: "instead of 'good'", meaning: "great, solid, decent, stellar, impressive, top-notch", example: "That was a stellar presentation (not just 'good')." },
+    { term: "instead of 'bad'", meaning: "awful, lousy, disappointing, weak, poor, rough", example: "The service was pretty rough." },
+    { term: "instead of 'interesting'", meaning: "fascinating, intriguing, compelling, thought-provoking", example: "That's a fascinating point." },
+    { term: "instead of 'very big'", meaning: "huge, massive, enormous, vast", example: "There's a massive queue outside." },
+    { term: "instead of 'very small'", meaning: "tiny, minor, slight, negligible", example: "It's just a minor issue." },
+    { term: "instead of 'very happy'", meaning: "thrilled, delighted, over the moon, stoked", example: "I'm thrilled to be here." },
+    { term: "instead of 'very sad'", meaning: "devastated, gutted, heartbroken, down", example: "I was gutted when I heard the news." },
+    { term: "instead of 'very tired'", meaning: "exhausted, drained, wiped out, shattered", example: "I'm completely wiped out." },
+    { term: "instead of 'very angry'", meaning: "furious, livid, fuming, pissed off (informal)", example: "She was absolutely furious." },
+    { term: "instead of 'very surprised'", meaning: "stunned, blown away, taken aback, floored", example: "I was blown away by the view." },
+    { term: "instead of 'say'", meaning: "mention, note, point out, bring up, add", example: "I should mention that..." },
+    { term: "instead of 'think'", meaning: "reckon, figure, suppose, imagine, suspect", example: "I reckon we'll be late." },
+    { term: "instead of 'like'", meaning: "enjoy, appreciate, be into, be a fan of", example: "I'm really into jazz lately." },
+    { term: "instead of 'don't like'", meaning: "not keen on, not a fan of, can't stand", example: "I'm not really a fan of horror films." },
+    { term: "instead of 'really'", meaning: "genuinely, honestly, actually, truly", example: "It was genuinely surprising." },
+    { term: "instead of 'a lot'", meaning: "plenty of, loads of, tons of, heaps of", example: "I have loads of work tonight." },
+    { term: "instead of 'fast'", meaning: "quick, speedy, rapid, swift, brisk", example: "That was a quick turnaround." },
+    { term: "instead of 'slow'", meaning: "sluggish, dragging, laid-back, unhurried", example: "The morning was pretty laid-back." },
+    { term: "instead of 'hard'", meaning: "tough, tricky, challenging, demanding", example: "That's a tricky question." },
+    { term: "instead of 'easy'", meaning: "simple, straightforward, effortless, a breeze", example: "The install was a breeze." }
+  ],
+  connect: [
+    { term: "By the way,...", meaning: "introduces a related side point", example: "By the way, did you see the email?" },
+    { term: "Having said that,...", meaning: "introduces a qualification to what you just said", example: "It's expensive. Having said that, it's worth it." },
+    { term: "On top of that,...", meaning: "adds another point in the same direction", example: "It's late. On top of that, it's raining." },
+    { term: "That said,...", meaning: "softens a previous claim", example: "I'm tired. That said, let's finish this." },
+    { term: "Anyway,...", meaning: "returns to the main point", example: "Anyway, back to the plan..." },
+    { term: "In any case,...", meaning: "regardless of all that", example: "In any case, we need to decide today." },
+    { term: "To be fair,...", meaning: "acknowledging the other side", example: "To be fair, he did try his best." },
+    { term: "Come to think of it,...", meaning: "I just realised something", example: "Come to think of it, I did see her yesterday." },
+    { term: "For what it's worth,...", meaning: "a soft offer of your opinion", example: "For what it's worth, I'd go with option A." },
+    { term: "Long story short,...", meaning: "I'll skip the details", example: "Long story short, we missed the flight." },
+    { term: "The thing is,...", meaning: "introduces the real issue", example: "The thing is, we don't have time." },
+    { term: "Just so you know,...", meaning: "heads-up", example: "Just so you know, the meeting's been moved." },
+    { term: "If anything,...", meaning: "the opposite is more true", example: "It's not expensive — if anything, it's underpriced." },
+    { term: "Speaking of which,...", meaning: "related to what we were just discussing", example: "Speaking of which, how's your sister?" },
+    { term: "What I'm getting at is,...", meaning: "what I really mean is", example: "What I'm getting at is, we need to start earlier." }
+  ],
+  feel: [
+    { term: "chill", meaning: "relaxed, calm", example: "He's a chill guy — easy to work with." },
+    { term: "pumped", meaning: "excited, energised", example: "I'm pumped for the hackathon." },
+    { term: "bummed", meaning: "disappointed, mildly sad", example: "I'm a bit bummed about the result." },
+    { term: "annoyed", meaning: "mildly angry, irritated", example: "I was annoyed by the delay." },
+    { term: "on edge", meaning: "tense, anxious", example: "I've been on edge all week." },
+    { term: "grateful", meaning: "thankful, appreciative", example: "I'm genuinely grateful for your help." },
+    { term: "overwhelmed", meaning: "too much to handle", example: "I'm a bit overwhelmed with assignments." },
+    { term: "underwhelmed", meaning: "less impressed than you expected", example: "The movie left me underwhelmed." },
+    { term: "nostalgic", meaning: "missing an earlier time fondly", example: "That song makes me nostalgic." },
+    { term: "swamped", meaning: "extremely busy", example: "I'm swamped this week, let's talk next week." },
+    { term: "relieved", meaning: "a weight has lifted", example: "I was so relieved when the results came out." },
+    { term: "torn", meaning: "unable to choose between two options", example: "I'm torn between the two job offers." },
+    { term: "homesick", meaning: "missing home and family", example: "I get homesick around festivals." },
+    { term: "drained", meaning: "emotionally or physically empty", example: "I feel drained after back-to-back calls." },
+    { term: "content", meaning: "quietly satisfied", example: "I'm content with how things are going." }
+  ],
+  opinion: [
+    { term: "If you ask me,...", meaning: "stating a personal view", example: "If you ask me, it's a brilliant plan." },
+    { term: "I'd argue that...", meaning: "stronger, slightly formal opinion", example: "I'd argue that AI is overhyped right now." },
+    { term: "My take is...", meaning: "casual way to share your view", example: "My take is that we should wait." },
+    { term: "I'm of the opinion that...", meaning: "formal, careful", example: "I'm of the opinion that quality beats speed here." },
+    { term: "From where I sit,...", meaning: "based on my position / view", example: "From where I sit, we're doing great." },
+    { term: "I could be wrong, but...", meaning: "softens a strong claim", example: "I could be wrong, but I think the deadline shifted." },
+    { term: "No offence, but...", meaning: "signals you're about to disagree politely", example: "No offence, but that approach won't scale." },
+    { term: "Let me play devil's advocate", meaning: "arguing the opposite just to test the idea", example: "Let me play devil's advocate here..." },
+    { term: "I'm on the fence about X", meaning: "undecided", example: "I'm on the fence about going to the MS program." },
+    { term: "I'm all for it", meaning: "strongly support", example: "A 4-day week? I'm all for it." },
+    { term: "I'm not sold on X", meaning: "unconvinced", example: "I'm not sold on that framework." },
+    { term: "It's a mixed bag", meaning: "has both good and bad parts", example: "The reviews are a mixed bag." },
+    { term: "It boils down to...", meaning: "the core of it is...", example: "It boils down to trust." },
+    { term: "At the end of the day,...", meaning: "fundamentally", example: "At the end of the day, people matter most." },
+    { term: "That's a double-edged sword", meaning: "has good and bad consequences", example: "Fame is a double-edged sword." }
+  ]
+};
+
+// ============ CAPABILITIES ============
+
+let downloadsCap = null;
+if (window.claude && typeof window.claude.use === "function") {
+  window.claude.use("downloads").then(ns => { downloadsCap = ns; }).catch(() => {});
+}
+
+// ============ STATE ============
+
+const STORAGE_KEY_USED = "en-spin-used-v1";
+const STORAGE_KEY_LAST = "en-spin-last-date-v1";
+
+let state = {
+  used: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_USED) || "[]")),
+  current: null, // {index, cat, text}
+  timer: null,
+  timerSec: 600,
+  timerRunning: false,
+  mediaStream: null,
+  mediaRecorder: null,
+  recChunks: [],
+  recStartTime: null,
+  recInterval: null
+};
+
+// ============ TAB NAV ============
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(s => s.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
+
+// ============ SPINNER ============
+
+const spinBtn = document.getElementById("spin-btn");
+const spinDisplay = document.getElementById("spin-display");
+const workPanel = document.getElementById("work-panel");
+
+function updateStats() {
+  document.getElementById("done-count").textContent = state.used.size;
+  document.getElementById("remaining-count").textContent = 200 - state.used.size;
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById("history-list");
+  const items = Array.from(state.used);
+  if (items.length === 0) {
+    list.innerHTML = '<div style="color: var(--text-faint); font-size: 14px; padding: 8px 0;">No topics done yet. Spin and get started.</div>';
+    return;
+  }
+  list.innerHTML = items.slice().reverse().map((idx, i) => {
+    const t = TOPICS[idx];
+    return `<div class="h-item"><span class="h-idx">${items.length - i}.</span><span class="h-cat">${CAT_LABELS[t.cat]}</span><span class="h-text">${t.text}</span></div>`;
+  }).join("");
+}
+
+function pickRandomTopic() {
+  const available = [];
+  for (let i = 0; i < TOPICS.length; i++) {
+    if (!state.used.has(i)) available.push(i);
+  }
+  if (available.length === 0) return null;
+  return available[Math.floor(Math.random() * available.length)];
+}
+
+function animateSpin(onDone) {
+  spinBtn.disabled = true;
+  spinDisplay.classList.add("spinning");
+  spinDisplay.innerHTML = '<div class="category-pill" id="cat-pill">...</div><div class="topic-text" id="topic-text">...</div>';
+
+  const topicEl = document.getElementById("topic-text");
+  const catEl = document.getElementById("cat-pill");
+
+  const total = 2600; // ms
+  const start = Date.now();
+  let delay = 50;
+
+  function tick() {
+    const elapsed = Date.now() - start;
+    const progress = elapsed / total;
+
+    const randIdx = Math.floor(Math.random() * TOPICS.length);
+    topicEl.textContent = TOPICS[randIdx].text;
+    catEl.textContent = CAT_LABELS[TOPICS[randIdx].cat];
+
+    if (progress >= 1) {
+      spinDisplay.classList.remove("spinning");
+      spinBtn.disabled = false;
+      onDone();
+      return;
+    }
+
+    // easing: slow down as we go
+    delay = 50 + Math.pow(progress, 3) * 350;
+    setTimeout(tick, delay);
+  }
+
+  tick();
+}
+
+function showTopic(idx) {
+  const t = TOPICS[idx];
+  state.current = { index: idx, ...t };
+  spinDisplay.innerHTML = `
+    <div class="category-pill">${CAT_LABELS[t.cat]}</div>
+    <div class="topic-text">${t.text}</div>
+  `;
+  workPanel.classList.add("active");
+  resetTimer();
+  cleanupRecording();
+  spinBtn.textContent = "Spin for another";
+}
+
+spinBtn.addEventListener("click", () => {
+  const next = pickRandomTopic();
+  if (next === null) {
+    spinDisplay.innerHTML = `<div class="idle-hint">You've practised all 200 topics</div><div class="idle-sub">Reset history below to go again</div>`;
+    workPanel.classList.remove("active");
+    return;
+  }
+  animateSpin(() => showTopic(next));
+});
+
+document.getElementById("mark-done").addEventListener("click", () => {
+  if (state.current !== null) {
+    state.used.add(state.current.index);
+    localStorage.setItem(STORAGE_KEY_USED, JSON.stringify(Array.from(state.used)));
+    bumpStreak();
+    updateStats();
+  }
+  const next = pickRandomTopic();
+  if (next === null) {
+    spinDisplay.innerHTML = `<div class="idle-hint">You've practised all 200 topics</div><div class="idle-sub">Reset history below to go again</div>`;
+    workPanel.classList.remove("active");
+    return;
+  }
+  animateSpin(() => showTopic(next));
+});
+
+document.getElementById("reset-btn").addEventListener("click", () => {
+  if (confirm("Reset all topic history? You'll see every topic again as new.")) {
+    state.used.clear();
+    localStorage.removeItem(STORAGE_KEY_USED);
+    updateStats();
+  }
+});
+
+function bumpStreak() {
+  const today = new Date().toISOString().slice(0, 10);
+  localStorage.setItem(STORAGE_KEY_LAST, today);
+}
+
+// ============ TIMER ============
+
+function updateTimerUI() {
+  const m = Math.floor(state.timerSec / 60);
+  const s = state.timerSec % 60;
+  document.getElementById("timer-label").textContent = `${m}:${s.toString().padStart(2, "0")}`;
+  const circ = 2 * Math.PI * 42;
+  const offset = circ * (1 - state.timerSec / 600);
+  document.getElementById("timer-fg").style.strokeDashoffset = offset;
+}
+
+function resetTimer() {
+  if (state.timer) { clearInterval(state.timer); state.timer = null; }
+  state.timerRunning = false;
+  state.timerSec = 600;
+  document.getElementById("timer-start").textContent = "Start 10-min prep";
+  updateTimerUI();
+}
+
+document.getElementById("timer-start").addEventListener("click", () => {
+  if (state.timerRunning) return;
+  state.timerRunning = true;
+  document.getElementById("timer-start").textContent = "Running...";
+  state.timer = setInterval(() => {
+    state.timerSec--;
+    updateTimerUI();
+    if (state.timerSec <= 0) {
+      clearInterval(state.timer);
+      state.timer = null;
+      state.timerRunning = false;
+      document.getElementById("timer-start").textContent = "Time's up!";
+      try { new Audio("data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQ4AAACAgICAgICAgICAgICAgIA=").play(); } catch (e) {}
+      alert("10 minutes up — time to record!");
+    }
+  }, 1000);
+});
+
+document.getElementById("timer-pause").addEventListener("click", () => {
+  if (state.timer) { clearInterval(state.timer); state.timer = null; state.timerRunning = false; document.getElementById("timer-start").textContent = "Resume"; }
+});
+
+document.getElementById("timer-reset").addEventListener("click", resetTimer);
+
+updateTimerUI();
+
+// ============ RECORDING ============
+
+const recStart = document.getElementById("rec-start");
+const recStop = document.getElementById("rec-stop");
+const recIndicator = document.getElementById("rec-indicator");
+const recTimer = document.getElementById("rec-timer");
+const videoLive = document.getElementById("video-live");
+const videoPlayback = document.getElementById("video-playback");
+const recStatus = document.getElementById("rec-status");
+const downloadWrap = document.getElementById("download-wrap");
+
+function showStatus(msg) {
+  recStatus.style.display = "block";
+  recStatus.textContent = msg;
+}
+function hideStatus() { recStatus.style.display = "none"; }
+
+function cleanupRecording() {
+  if (state.mediaStream) {
+    state.mediaStream.getTracks().forEach(t => t.stop());
+    state.mediaStream = null;
+  }
+  if (state.recInterval) { clearInterval(state.recInterval); state.recInterval = null; }
+  videoLive.classList.remove("active");
+  videoPlayback.classList.remove("active");
+  videoPlayback.src = "";
+  downloadWrap.innerHTML = "";
+  recIndicator.classList.remove("active");
+  recStart.style.display = "inline-block";
+  recStop.style.display = "none";
+  hideStatus();
+}
+
+recStart.addEventListener("click", async () => {
+  hideStatus();
+  downloadWrap.innerHTML = "";
+  videoPlayback.classList.remove("active");
+  try {
+    state.mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    videoLive.srcObject = state.mediaStream;
+    videoLive.classList.add("active");
+
+    state.recChunks = [];
+    const options = { mimeType: "video/webm" };
+    try { state.mediaRecorder = new MediaRecorder(state.mediaStream, options); }
+    catch (e) { state.mediaRecorder = new MediaRecorder(state.mediaStream); }
+
+    state.mediaRecorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) state.recChunks.push(e.data);
+    };
+    state.mediaRecorder.onstop = () => {
+      const blob = new Blob(state.recChunks, { type: "video/webm" });
+      const url = URL.createObjectURL(blob);
+      videoLive.classList.remove("active");
+      videoPlayback.src = url;
+      videoPlayback.classList.add("active");
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+      const filename = `english-spin-${stamp}.webm`;
+      downloadWrap.innerHTML = "";
+      const btn = document.createElement("button");
+      btn.className = "download-link";
+      btn.style.cursor = "pointer";
+      btn.style.border = "none";
+      btn.style.fontFamily = "inherit";
+      btn.style.fontSize = "13px";
+      btn.textContent = "Download video";
+      btn.addEventListener("click", async () => {
+        if (downloadsCap && typeof downloadsCap.save === "function") {
+          try {
+            await downloadsCap.save({ filename, data: blob });
+          } catch (err) {
+            showStatus("Save was declined or failed. Try again or open this app in its own tab.");
+          }
+        } else {
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }
+      });
+      downloadWrap.appendChild(btn);
+      if (state.mediaStream) {
+        state.mediaStream.getTracks().forEach(t => t.stop());
+        state.mediaStream = null;
+      }
+    };
+
+    state.mediaRecorder.start();
+    state.recStartTime = Date.now();
+    recIndicator.classList.add("active");
+    recStart.style.display = "none";
+    recStop.style.display = "inline-block";
+
+    state.recInterval = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - state.recStartTime) / 1000);
+      const m = Math.floor(elapsed / 60);
+      const s = elapsed % 60;
+      recTimer.textContent = `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+    }, 500);
+  } catch (err) {
+    showStatus("Camera / mic access denied or unavailable. Check browser permissions and try again. You can still do the practice without recording.");
+    console.error(err);
+  }
+});
+
+recStop.addEventListener("click", () => {
+  if (state.mediaRecorder && state.mediaRecorder.state === "recording") {
+    state.mediaRecorder.stop();
+  }
+  if (state.recInterval) { clearInterval(state.recInterval); state.recInterval = null; }
+  recIndicator.classList.remove("active");
+  recStart.style.display = "inline-block";
+  recStop.style.display = "none";
+});
+
+// ============ RENDER CONTENT TABS ============
+
+function renderDialogue(d) {
+  return `<div class="dialogue">` +
+    d.map(line => `<div class="d-line"><span class="who">${line[0]}:</span>${line[1]}</div>`).join("") +
+    `</div>`;
+}
+
+function renderPhrases(p) {
+  return `<div class="phrases-label">Phrases to steal</div><ul class="phrases-list">` +
+    p.map(pair => `<li><strong>${pair[0]}</strong><em>— ${pair[1]}</em></li>`).join("") +
+    `</ul>`;
+}
+
+function renderList(container, items) {
+  container.innerHTML = items.map(item => `
+    <details>
+      <summary>${item.title}</summary>
+      <div class="details-body">
+        <div class="card-sub">${item.sub}</div>
+        ${renderDialogue(item.dialogue)}
+        ${renderPhrases(item.phrases)}
+      </div>
+    </details>
+  `).join("");
+}
+
+renderList(document.getElementById("daily-list"), DAILY);
+renderList(document.getElementById("trip-list"), TRIP);
+renderList(document.getElementById("people-list"), PEOPLE);
+
+// Vocab tabs
+const vocabTabsEl = document.getElementById("vocab-tabs");
+const vocabListEl = document.getElementById("vocab-list");
+let currentVocabCat = VOCAB_CATEGORIES[0].id;
+
+function renderVocabTabs() {
+  vocabTabsEl.innerHTML = VOCAB_CATEGORIES.map(c =>
+    `<button class="vocab-tab ${c.id === currentVocabCat ? "active" : ""}" data-cat="${c.id}">${c.label}</button>`
+  ).join("");
+  vocabTabsEl.querySelectorAll(".vocab-tab").forEach(b => {
+    b.addEventListener("click", () => {
+      currentVocabCat = b.dataset.cat;
+      renderVocabTabs();
+      renderVocab();
+    });
+  });
+}
+
+function renderVocab() {
+  const items = VOCAB[currentVocabCat] || [];
+  vocabListEl.innerHTML = items.map(v => `
+    <div class="vocab-item">
+      <div class="term">${v.term}</div>
+      <div class="meaning">${v.meaning}</div>
+      <div class="example">${v.example}</div>
+    </div>
+  `).join("");
+}
+
+renderVocabTabs();
+renderVocab();
+
+// Init
+updateStats();
+</script>
+</body>
+</html>
